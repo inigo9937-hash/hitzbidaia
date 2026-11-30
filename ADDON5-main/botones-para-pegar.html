@@ -1,0 +1,164 @@
+<!--
+  ╔══════════════════════════════════════════════════════════════════════════╗
+  ║  FAMILIA BIDAIA · botones a las apps hermanas para hitzBIDAIA            ║
+  ║                                                                          ║
+  ║  CÓMO USARLO                                                             ║
+  ║  1. Abre el repositorio de hitzBIDAIA y edita el archivo  index.html     ║
+  ║     (el de la raíz del proyecto, el que tiene <div id="root"></div>).    ║
+  ║  2. Pega TODO este bloque justo antes de la etiqueta  </body>.           ║
+  ║  3. Guarda y despliega. No toca nada del código de React: añade los      ║
+  ║     botones por fuera y los vuelve a poner si React redibuja la barra.   ║
+  ║                                                                          ║
+  ║  Si algún día tienes el código fuente a mano, lo suyo es integrarlos     ║
+  ║  como un componente más; esto es la versión "sin tocar el build".        ║
+  ╚══════════════════════════════════════════════════════════════════════════╝
+-->
+<style>
+  .bidaia-family {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: auto;              /* se pega al final de la barra lateral */
+    padding-top: 12px;
+    border-top: 2px solid var(--duo-swan, #e5e5e5);
+  }
+  .bidaia-family a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 0.82rem;
+    line-height: 1.15;
+    padding: 8px 10px;
+    border-radius: 14px;
+    border: 2px solid;
+    border-bottom-width: 4px;
+    transition: transform 0.1s, filter 0.15s;
+  }
+  .bidaia-family a:hover { filter: brightness(1.03); transform: translateY(-1px); }
+  .bidaia-family a:active { transform: translateY(2px); border-bottom-width: 2px; }
+  .bidaia-family a .bf-ico { font-size: 1.15rem; line-height: 1; flex-shrink: 0; }
+  .bidaia-family a.is-mate {
+    background: var(--duo-purple-soft, #f3e5ff);
+    color: var(--duo-purple-lip, #a568cc);
+    border-color: var(--duo-purple-lip, #a568cc);
+  }
+  .bidaia-family a.is-mugi {
+    background: var(--duo-green-soft, #d7ffb8);
+    color: var(--duo-green-lip, #58a700);
+    border-color: var(--duo-green-lip, #58a700);
+  }
+
+  /* Barra lateral estrecha: igual que .duo-nav-label, solo queda el icono */
+  @media (max-width: 1140px) {
+    .bidaia-family a .bf-txt { display: none; }
+    .bidaia-family a { justify-content: center; padding: 8px 4px; }
+  }
+
+  /* Plan B: si no hay barra lateral, grupo flotante discreto */
+  .bidaia-family.is-floating {
+    position: fixed;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    z-index: 60;
+    margin: 0;
+    padding: 6px;
+    border: 2px solid var(--duo-swan, #e5e5e5);
+    border-radius: 16px;
+    background: var(--duo-snow, #fff);
+    box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.45);
+  }
+  @media (max-width: 1140px) {
+    .bidaia-family.is-floating a .bf-txt { display: inline; }
+    .bidaia-family.is-floating a { justify-content: flex-start; padding: 8px 10px; }
+  }
+</style>
+
+<script>
+(function () {
+  'use strict';
+
+  var APPS = [
+    { cls: 'is-mate', ico: '🔢', href: 'https://matematikak.onrender.com',
+      txt: { es: 'mateBIDAIA · Números',   eu: 'mateBIDAIA · Zenbakiak',  en: 'mateBIDAIA · Numbers' },
+      aria: { es: 'Abrir mateBIDAIA · Viaje de Números', eu: 'Ireki mateBIDAIA · Zenbaki Bidaia', en: 'Open mateBIDAIA · Number Journey' } },
+    { cls: 'is-mugi', ico: '🤸', href: 'https://inigo9937-hash.github.io/mugibidaia/',
+      txt: { es: 'mugiBIDAIA · Movimiento', eu: 'mugiBIDAIA · Mugimendua', en: 'mugiBIDAIA · Movement' },
+      aria: { es: 'Abrir mugiBIDAIA · Viaje en Movimiento', eu: 'Ireki mugiBIDAIA · Mugimendu Bidaia', en: 'Open mugiBIDAIA · Movement Journey' } }
+  ];
+
+  function lang() {
+    var l = (document.documentElement.getAttribute('lang') || 'es').slice(0, 2).toLowerCase();
+    return (l === 'eu' || l === 'en') ? l : 'es';
+  }
+
+  function buildGroup() {
+    var nav = document.createElement('nav');
+    nav.className = 'bidaia-family';
+    nav.id = 'bidaiaFamily';
+    nav.setAttribute('aria-label', 'Apps hermanas BIDAIA');
+    APPS.forEach(function (app) {
+      var a = document.createElement('a');
+      a.className = app.cls;
+      a.href = app.href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.innerHTML = '<span class="bf-ico" aria-hidden="true">' + app.ico + '</span><span class="bf-txt"></span>';
+      nav.appendChild(a);
+    });
+    return nav;
+  }
+
+  function applyLang(nav) {
+    var l = lang();
+    [].slice.call(nav.children).forEach(function (a, i) {
+      a.querySelector('.bf-txt').textContent = APPS[i].txt[l];
+      a.title = APPS[i].aria[l];
+      a.setAttribute('aria-label', APPS[i].aria[l]);
+    });
+  }
+
+  /* Coherencia de marca: el bundle compilado pone "hitzbidaia" en minúsculas.
+     Borra estas 4 líneas si prefieres dejar el wordmark tal cual. */
+  function fixWordmark() {
+    var w = document.querySelector('.duo-wordmark');
+    if (w && w.textContent.trim() === 'hitzbidaia') w.textContent = 'hitzBIDAIA';
+  }
+
+  function place() {
+    fixWordmark();
+    var existing = document.getElementById('bidaiaFamily');
+    var sidebar = document.querySelector('.duo-left-sidebar');
+
+    if (existing && existing.parentElement === (sidebar || document.body)) {
+      applyLang(existing);
+      return;
+    }
+    if (existing) existing.remove();
+
+    var nav = buildGroup();
+    if (sidebar) {
+      sidebar.appendChild(nav);
+    } else {
+      nav.classList.add('is-floating');
+      document.body.appendChild(nav);
+    }
+    applyLang(nav);
+  }
+
+  function start() {
+    place();
+    // React puede redibujar la barra: si se lleva los botones por delante, se reponen.
+    var obs = new MutationObserver(function () {
+      clearTimeout(obs._t);
+      obs._t = setTimeout(place, 120);
+    });
+    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['lang'] });
+    new MutationObserver(place).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
